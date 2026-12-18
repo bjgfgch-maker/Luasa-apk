@@ -1,5 +1,8 @@
 name: Build Luasa APK
 
+permissions:
+  contents: write
+
 on:
   push:
   workflow_dispatch:
@@ -33,3 +36,14 @@ jobs:
         with:
           name: Luasa-apk
           path: Luasa/app/build/outputs/apk/debug/*.apk
+
+      - name: Publish APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${GITHUB_RUN_NUMBER}"
+          APK=$(find Luasa/app/build/outputs/apk/debug -name '*.apk' -print -quit)
+          gh release create "$TAG" "$APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Luasa APK $TAG" \
+            --notes "Debug APK built by GitHub Actions."
